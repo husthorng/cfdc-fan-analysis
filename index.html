@@ -190,6 +190,24 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
   #gaTable th.bpncol,#gaTable td.bpncol{display:none}
 }
 
+/* --- 一維｜BPN｜GA comparison panel, visible in all modes --- */
+#cmpTable{font-size:13px}
+#cmpTable th,#cmpTable td{padding:5px 5px}
+#cmpTable td:first-child{text-align:left;font-weight:600;white-space:normal;min-width:110px}
+#cmpCurrent table{font-size:13px;margin-bottom:10px}
+#cmpCurrent td:first-child{text-align:left;font-weight:600}
+@media(max-width:760px){
+  #cmpTable{font-size:12px}
+  #cmpTable th,#cmpTable td{padding:4px 3px}
+  #cmpTable th:nth-child(4),#cmpTable td:nth-child(4),
+  #cmpTable th:nth-child(6),#cmpTable td:nth-child(6),
+  #cmpTable th:nth-child(7),#cmpTable td:nth-child(7){display:none}
+}
+@media(max-width:480px){
+  #cmpTable{font-size:11px}
+  #cmpTable th,#cmpTable td{padding:3px 2px}
+}
+
 </style>
 </head>
 <body>
@@ -219,10 +237,10 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
     <button type="button" id="modeBpn" data-mode="bpn" aria-pressed="false" disabled>BPN</button>
     <button type="button" id="modeCompare" data-mode="compare" aria-pressed="true" disabled>兩者</button>
   </div>
-  <span class="muted" id="modeHint">一維：曲線／損失／性能表；BPN：設計點 Q／Ps 預測；兩者：全部並列比較。反向設計與 GA 最佳化在三模式皆可使用。</span>
+  <span class="muted" id="modeHint">一維：曲線／損失／性能表；BPN：設計點 Q／Ps 預測；兩者：全部並列比較。反向設計、GA 最佳化與一維｜BPN｜GA 比較在三模式皆可使用。</span>
 </div>
 
-<div class="lockbanner" id="lockBanner">系統鎖定中：請先上傳並驗證通過完整模型 <code>cps_bpn_10000_model.json</code>，一維分析、參數編輯、範例、ORG 開啟／匯出、性能曲線、反向設計、GA 最佳化、BPN 比較分析與幾何產出（DXF／STEP）才會啟用。模型只在本機瀏覽器讀取、不上傳，權重不內嵌於本頁。</div>
+<div class="lockbanner" id="lockBanner">系統鎖定中：請先上傳並驗證通過完整模型 <code>cps_bpn_10000_model.json</code>，一維分析、參數編輯、範例、ORG 開啟／匯出、性能曲線、反向設計、GA 最佳化、一維｜BPN｜GA 結果比較、BPN 比較分析與幾何產出（DXF／STEP）才會啟用。模型只在本機瀏覽器讀取、不上傳，權重不內嵌於本頁。</div>
 
 <main id="main">
   <section>
@@ -330,6 +348,34 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
       <canvas id="gaChart" hidden></canvas>
       <div class="tablewrap"><table id="gaTable"></table></div>
       <p class="muted">點「載入」把該候選的完整 59 項參數帶入左側參數表與下方曲線，之後可直接產出葉片 DXF／STEP。適應度越小越好；「BPN」評分只看代理模型，務必對照表中的一維 Ps 誤差。結果為一維／BPN 模型推導，不是 CFD、實測或製造放行。</p>
+    </div>
+
+    <div class="panel" id="comparePanel">
+      <h2>結果比較：一維｜BPN｜GA</h2>
+      <p class="muted">同一目標 Q／Ps／N 下，明確並列三種方法的最佳結果：<strong>一維</strong>＝反向設計（一維模型評分）、<strong>BPN</strong>＝GA 以 BPN 評分、<strong>GA</strong>＝GA 以一維＋BPN 混合評分（建議）。三者都再以一維 Ps 與 BPN Q／Ps 交叉檢查，看誰只是滿足自己的評分模型、誰能同時滿足兩者。GA 參數沿用上方 GA 面板設定（族群／世代／交配／突變／菁英／種子／偏好）。三種分析模式皆可使用，須先上傳模型解鎖。</p>
+      <div class="grid2">
+        <div>
+          <div class="field"><label>目標風量 Q</label><input type="number" id="cmpQ" step="any" value="300"><span class="unit">CMM</span></div>
+          <div class="field"><label>目標靜壓 Ps</label><input type="number" id="cmpPs" step="any" value="800"><span class="unit">Pa</span></div>
+          <div class="field"><label>轉速 N</label><input type="number" id="cmpN" step="any" value="1200"><span class="unit">rpm</span></div>
+        </div>
+        <div>
+          <div class="field"><label>密度</label><input type="number" id="cmpDensi" step="any" value="1.2"><span class="unit">kg/m³</span></div>
+          <div class="field"><label>風機型式</label>
+            <select id="cmpType"><option value="">不限</option><option value="0">離心式</option><option value="1">斜流式</option></select>
+            <span class="unit"></span></div>
+        </div>
+      </div>
+      <p>
+        <button class="primary" id="cmpBtn">執行一維｜BPN｜GA 比較</button>
+        <button id="cmpExportJsonBtn" disabled>匯出比較 JSON</button>
+        <button id="cmpExportCsvBtn" disabled>匯出比較 CSV</button>
+        <span class="muted" id="cmpStatus"></span>
+      </p>
+      <div id="cmpCurrent"></div>
+      <div class="tablewrap"><table id="cmpTable"></table></div>
+      <div id="cmpConclusion"></div>
+      <p class="muted">判讀原則：一維看 Ps 吻合與效率（曲線／損失／功率只有一維能給）；BPN 看設計點 Q／Ps 預測是否一致，但 BPN 單獨評分容易鑽代理誤差；GA 混合要求兩者同時成立，代價通常是效率略低或尺寸不同。點「載入」可把任一方法最佳參數帶入參數表，再產出 DXF／STEP。三者皆為模型推導，不是 CFD、實測或製造放行。</p>
     </div>
 
     <div class="panel" id="geomPanel">
@@ -3032,6 +3078,8 @@ function setSystemEnabled(enabled) {
     $('gaExportOrgBtn').disabled = !gaCandidates.length;
     $('gaExportJsonBtn').disabled = !gaCandidates.length;
     $('gaExportCsvBtn').disabled = !gaCandidates.length;
+    $('cmpExportJsonBtn').disabled = !compareRows.length;
+    $('cmpExportCsvBtn').disabled = !compareRows.length;
     $('bpnDownloadJsonBtn').disabled = !bpnComparison;
     $('bpnDownloadCsvBtn').disabled = !bpnComparison;
     if (geomBusy) { $('geomDxfBtn').disabled = true; $('geomStepBtn').disabled = true; }
@@ -3079,6 +3127,7 @@ function loadBpnModelText(text, fileName, fileSize) {
     else run();
     if (lastInverseOut) renderInverse(lastInverseOut);
     if (lastGaOut) renderGa(lastGaOut);
+    if (compareRows.length) renderCompare();
     return true;
   } catch (e) {
     bpnModel = null; bpnPredictor = null; bpnFileName = ''; bpnComparison = null;
@@ -3161,9 +3210,10 @@ function renderBpn() {
       '之後修改參數、切換範例、開啟 .ORG 或載入反向設計候選，比較會自動重算。';
     $('bpnDownloadJsonBtn').disabled = true;
     $('bpnDownloadCsvBtn').disabled = true;
+    renderCompareCurrent();
     return;
   }
-  if (!currentInput) { wrap.innerHTML = ''; note.textContent = ''; return; }
+  if (!currentInput) { wrap.innerHTML = ''; note.textContent = ''; renderCompareCurrent(); return; }
   let cmp;
   try { cmp = computeBpnComparison(); }
   catch (e) {
@@ -3205,6 +3255,7 @@ function renderBpn() {
   note.textContent = bpnInterpretation(cmp);
   $('bpnDownloadJsonBtn').disabled = false;
   $('bpnDownloadCsvBtn').disabled = false;
+  renderCompareCurrent();
 }
 function bpnComparisonExport() {
   const cmp = bpnComparison;
@@ -3661,6 +3712,193 @@ $('gaExportCsvBtn').addEventListener('click', () => {
     'text/csv;charset=utf-8');
 });
 
+/* ---------------- 一維｜BPN｜GA result comparison ----------------
+ * Same target Q/Ps/N, three best designs side by side:
+ *   一維 = inverse design scored by the 1D model only
+ *   BPN  = GA scored by the BPN only
+ *   GA   = GA scored by the hybrid 一維+BPN fitness (recommended)
+ * Every row is cross-checked with both the 1D design point and the
+ * BPN Q/Ps prediction, so a method that only satisfies its own
+ * scoring model is visible at a glance. */
+let compareRows = [];
+let compareBusy = false;
+let lastCompareTarget = null;
+function renderCompareCurrent() {
+  const wrap = $('cmpCurrent');
+  if (!wrap) return;
+  if (!bpnPredictor || !bpnComparison || !currentInput) { wrap.innerHTML = ''; return; }
+  const cmp = bpnComparison;
+  const d = cmp.oneDimensional;
+  wrap.innerHTML =
+    `<p class="muted"><strong>目前設計預測對照</strong>（${escapeHtml(currentName || '未命名')}，Qa ${fmt(cmp.target.Q_CMM, 0)} CMM／Ha ${fmt(cmp.target.Ps_Pa, 0)} Pa／${fmt(currentInput.nrpm, 0)} rpm）：` +
+    `一維 Ps ${d ? fmt(d.Ps_Pa, 0) + ' Pa、Pt ' + fmt(d.Pt_Pa, 0) + ' Pa、Efft ' + fmt(d.Efft_pct, 1) + '%、軸功率 ' + fmt(d.power_kW, 2) + ' kW' : '無設計點'}；` +
+    `BPN Q ${fmt(cmp.pred.Q_CMM, 1)} CMM（對 Qa ${signed(cmp.errorsPct.bpnQ_vs_targetQa, 1)}%）、Ps ${fmt(cmp.pred.Ps_Pa, 0)} Pa` +
+    (d ? `（對一維 ${signed(cmp.errorsPct.bpnPs_vs_oneDPs, 1)}%）` : '') +
+    `。BPN 無曲線／效率／功率，GA 則是搜尋新參數（下表）。</p>`;
+}
+function makeCompareRow(method, basis, candidate, target) {
+  const inp = candidate.input, d = candidate.design;
+  let bpnQ = candidate.bpnQ, bpnPs = candidate.bpnPs;
+  if (bpnPs == null && bpnPredictor) {
+    const pred = bpnPredictor.predict(CFDCBPN.orgToCodes(inp));
+    bpnQ = pred.Q_CMM; bpnPs = pred.Ps_Pa;
+  }
+  return {
+    method, basis, seedName: candidate.seedName, input: inp, design: d,
+    type: inp.blowerType === 0 ? '離心' : '斜流',
+    D2: candidateD2(inp), B2: inp.geo11, eye: 2 * inp.geo7,
+    beta1: (inp.dbeta1h + inp.dbeta1s) / 2,
+    beta2: (inp.dBeta2h + inp.dBeta2s) / 2, nb: inp.nb,
+    Ps1D: d.PsPa, Ps1DErrPct: errPct(d.PsPa, target.PsPa),
+    Pt1D: d.PtPa, Efft: d.Efft, Effs: d.Effs, powerKW: d.powerKW,
+    bpnQ, bpnQErrPct: errPct(bpnQ, target.Q),
+    bpnPs, bpnPsErrPct: errPct(bpnPs, target.PsPa),
+    bpnVs1DPct: errPct(bpnPs, d.PsPa),
+    fitness: candidate.fitness != null ? candidate.fitness : null,
+  };
+}
+async function runCompare() {
+  if (compareBusy || !systemEnabled || !bpnPredictor) return null;
+  const target = {
+    Q: Number($('cmpQ').value), PsPa: Number($('cmpPs').value),
+    N: Number($('cmpN').value), densi: Number($('cmpDensi').value) || 1.2,
+  };
+  const status = $('cmpStatus');
+  if (!(target.Q > 0) || !(target.PsPa > 0) || !(target.N > 0)) {
+    status.textContent = 'Q、Ps、N 必須大於 0。';
+    return null;
+  }
+  compareBusy = true;
+  const btn = $('cmpBtn');
+  btn.disabled = true;
+  const typeVal = $('cmpType').value;
+  const blowerType = typeVal === '' ? null : Number(typeVal);
+  const gaOpts = {
+    preference: $('gaPref').value,
+    population: Number($('gaPop').value),
+    generations: Number($('gaGen').value),
+    crossoverRate: Number($('gaCross').value),
+    mutationRate: Number($('gaMut').value),
+    eliteCount: Number($('gaElite').value),
+    rngSeed: Number($('gaSeed').value) || 20261229,
+    blowerType,
+    predictBpn: inp => bpnPredictor.predict(CFDCBPN.orgToCodes(inp)),
+  };
+  try {
+    status.textContent = '比較中（1/3）：一維反向設計…';
+    const inv = await CFDCInverse.search(SEEDS, target, {
+      preference: gaOpts.preference, blowerType,
+      onProgress: (done, total) => {
+        status.textContent = `比較中（1/3）：一維反向設計，種子群 ${done}/${total}…`;
+      },
+    });
+    status.textContent = '比較中（2/3）：BPN 評分 GA…';
+    const gaBpn = await CFDCInverse.searchGA(SEEDS, target, Object.assign({}, gaOpts, {
+      scoring: 'bpn',
+      onProgress: (gen, total) => {
+        status.textContent = `比較中（2/3）：BPN 評分 GA，第 ${gen}/${total} 代…`;
+      },
+    }));
+    status.textContent = '比較中（3/3）：GA 一維＋BPN 混合…';
+    const gaHybrid = await CFDCInverse.searchGA(SEEDS, target, Object.assign({}, gaOpts, {
+      scoring: 'hybrid',
+      onProgress: (gen, total) => {
+        status.textContent = `比較中（3/3）：GA 一維＋BPN 混合，第 ${gen}/${total} 代…`;
+      },
+    }));
+    compareRows = [
+      makeCompareRow('一維', '反向設計・一維評分', inv.candidates[0], target),
+      makeCompareRow('BPN', 'GA・BPN 評分', gaBpn.candidates[0], target),
+      makeCompareRow('GA ★', 'GA・一維＋BPN 混合', gaHybrid.candidates[0], target),
+    ];
+    lastCompareTarget = target;
+    renderCompare();
+    status.textContent = `完成：Q ${fmt(target.Q, 0)} CMM／Ps ${fmt(target.PsPa, 0)} Pa／N ${fmt(target.N, 0)} rpm 三方最佳已並列（GA ${gaOpts.population}×${gaOpts.generations}）。`;
+    $('cmpExportJsonBtn').disabled = false;
+    $('cmpExportCsvBtn').disabled = false;
+    return compareRows;
+  } catch (e) {
+    status.textContent = '比較失敗：' + e.message;
+    return null;
+  } finally {
+    compareBusy = false;
+    btn.disabled = !systemEnabled;
+  }
+}
+$('cmpBtn').addEventListener('click', runCompare);
+function renderCompare() {
+  if (!compareRows.length) return;
+  const head = ['方法（評分依據）', '型式', 'D2 (mm)', 'B2 (mm)', '眼徑 (mm)',
+    'β1 (°)', 'β2 (°)', '葉片數', '一維 Ps (Pa)', '一維誤差 %',
+    'BPN Q (CMM)', 'BPN Ps (Pa)', 'BPN Ps 誤差 %', 'BPN 對一維 %',
+    'Efft (%)', '軸功率 (kW)', ''];
+  let html = '<thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+  compareRows.forEach((r, i) => {
+    html += `<tr class="${i === 2 ? 'design' : ''}">` +
+      [`${r.method}<br><span class="muted">${r.basis}</span>`, r.type,
+       fmt(r.D2, 0), fmt(r.B2, 0), fmt(r.eye, 0), fmt(r.beta1, 1), fmt(r.beta2, 1), r.nb,
+       fmt(r.Ps1D, 1), signed(r.Ps1DErrPct, 2),
+       fmt(r.bpnQ, 1), fmt(r.bpnPs, 0), signed(r.bpnPsErrPct, 2), signed(r.bpnVs1DPct, 2),
+       fmt(r.Efft, 1), fmt(r.powerKW, 2)]
+        .map(v => `<td>${v}</td>`).join('') +
+      `<td><button data-cmp-load="${i}">載入</button></td></tr>`;
+  });
+  $('cmpTable').innerHTML = html + '</tbody>';
+  $('cmpTable').querySelectorAll('[data-cmp-load]').forEach(b => {
+    b.addEventListener('click', () => {
+      const r = compareRows[Number(b.dataset.cmpLoad)];
+      if (!r) return;
+      currentInput = JSON.parse(JSON.stringify(r.input));
+      currentName = `一維｜BPN｜GA 比較（${r.method}，種子 ${r.seedName}）`;
+      currentRlt = null;
+      selectedIndex = -1;
+      $('singleQ').value = '';
+      fillForm(); run();
+      document.getElementById(analysisMode === 'bpn' ? 'bpnPanel' : 'kpis')
+        .scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+  const [oneD, bpn, ga] = compareRows;
+  const t = lastCompareTarget || {};
+  const lines = [];
+  lines.push(`<strong>判讀（Q ${fmt(t.Q, 0)} CMM／Ps ${fmt(t.PsPa, 0)} Pa／N ${fmt(t.N, 0)} rpm）：</strong>`);
+  lines.push(`一維最佳一維 Ps ${fmt(oneD.Ps1D, 1)} Pa（${signed(oneD.Ps1DErrPct, 2)}%）、Efft ${fmt(oneD.Efft, 1)}%，但 BPN Ps ${fmt(oneD.bpnPs, 0)} Pa（${signed(oneD.bpnPsErrPct, 1)}%）、BPN Q ${fmt(oneD.bpnQ, 1)} CMM（${signed(oneD.bpnQErrPct, 1)}%）——一維評分不保證 BPN 一致。`);
+  lines.push(`BPN 最佳 BPN Q ${fmt(bpn.bpnQ, 1)} CMM／Ps ${fmt(bpn.bpnPs, 0)} Pa 幾乎命中，但一維 Ps ${fmt(bpn.Ps1D, 1)} Pa（${signed(bpn.Ps1DErrPct, 1)}%）` +
+    (Math.abs(bpn.Ps1DErrPct) > 5
+      ? '——明顯鑽 BPN 代理誤差，不可直接定案。'
+      : '——一維交叉檢查尚可。'));
+  lines.push(`GA 混合最佳一維 Ps ${fmt(ga.Ps1D, 1)} Pa（${signed(ga.Ps1DErrPct, 2)}%）與 BPN Q ${fmt(ga.bpnQ, 1)} CMM／Ps ${fmt(ga.bpnPs, 0)} Pa（${signed(ga.bpnPsErrPct, 2)}%）同時成立，Efft ${fmt(ga.Efft, 1)}%` +
+    `（較一維最佳 ${signed(ga.Efft - oneD.Efft, 1)} 個百分點，D2 ${fmt(ga.D2, 0)} vs ${fmt(oneD.D2, 0)} mm，軸功率 ${fmt(ga.powerKW, 2)} vs ${fmt(oneD.powerKW, 2)} kW）。`);
+  lines.push('建議：要兩模型一致選 GA 混合；只信一維且效率優先選一維；BPN 單獨最佳只作對照。正式設計仍需 CFD／實測確認。');
+  $('cmpConclusion').innerHTML = `<div class="okbox">${lines.join('<br>')}</div>`;
+}
+function compareExport() {
+  if (!compareRows.length) return null;
+  return {
+    target: lastCompareTarget,
+    rows: compareRows.map(r => Object.assign({}, r, { input: r.input })),
+    note: '一維／BPN／GA 皆為模型推導，不是 CFD、實測或製造放行。',
+  };
+}
+$('cmpExportJsonBtn').addEventListener('click', () => {
+  const data = compareExport();
+  if (data) download('compare_1d_bpn_ga.json', JSON.stringify(data, null, 2), 'application/json');
+});
+$('cmpExportCsvBtn').addEventListener('click', () => {
+  if (!compareRows.length) return;
+  const rows = [['method', 'basis', 'seed', 'type', 'D2_mm', 'B2_mm', 'eye_mm',
+    'beta1_deg', 'beta2_deg', 'nb', 'Ps_1D_Pa', 'Ps_1D_err_pct', 'Pt_1D_Pa',
+    'BPN_Q_CMM', 'BPN_Q_err_pct', 'BPN_Ps_Pa', 'BPN_Ps_err_pct', 'BPN_vs_1D_pct',
+    'Efft_pct', 'Effs_pct', 'power_kW']];
+  compareRows.forEach(r => rows.push([r.method, r.basis, r.seedName, r.type,
+    r.D2, r.B2, r.eye, r.beta1, r.beta2, r.nb, r.Ps1D, r.Ps1DErrPct, r.Pt1D,
+    r.bpnQ, r.bpnQErrPct, r.bpnPs, r.bpnPsErrPct, r.bpnVs1DPct,
+    r.Efft, r.Effs, r.powerKW]));
+  download('compare_1d_bpn_ga.csv',
+    rows.map(r => r.map(v => v == null ? '' : String(v).includes(',') ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\n'),
+    'text/csv;charset=utf-8');
+});
+
 /* ---------------- init ---------------- */
 buildForm();
 buildLegend();
@@ -3687,13 +3925,14 @@ setSystemEnabled(false);
 renderBpn();
 window.CFDC_APP = {
   loadBpnModelText, loadSample, renderBpn, bpnComparisonExport, setAnalysisMode,
-  produceGeometry, runGa, renderGa,
+  produceGeometry, runGa, renderGa, runCompare, renderCompare,
   getState: () => ({
     systemEnabled, analysisMode, bpnFileName,
     bpnVersion: bpnModel ? bpnModel.version : '',
     currentName, currentInput, currentResult,
     bpnComparison, inverseCandidates, lastInverseTarget,
     gaCandidates, lastGaOut, lastGaTarget, gaBusy,
+    compareRows, lastCompareTarget, compareBusy,
     geomBusy, lastGeomOutput,
   }),
 };
