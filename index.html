@@ -134,7 +134,7 @@ body.locked #bpnPanel{outline:2px solid var(--accent);outline-offset:-2px}
 button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:1050px){.lockbanner{margin:12px 12px 0}}
 
-/* --- analysis mode switch: 一維 / BPN / 兩者 --- */
+/* --- analysis mode switch: 一維 / BPN / GA --- */
 .modebar{margin:14px 20px 0;background:var(--panel);border:1px solid var(--line);
   border-radius:var(--radius);padding:10px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .modebar .modelabel{font-weight:700;font-size:15.5px;white-space:nowrap}
@@ -144,9 +144,11 @@ button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
 .modeseg button.active{background:var(--accent);color:#fff;font-weight:700}
 .modeseg button:focus-visible{outline:3px solid var(--accent2);outline-offset:-3px}
 .modebar #modeHint{flex:1 1 260px;min-width:0}
-body.mode-oned #bpnPanel{display:none}
-body.locked #bpnPanel{display:block} /* upload gate must stay reachable while locked */
-body.mode-bpn .oned-section{display:none !important}
+body.mode-oned #bpnPanel,body.mode-oned #gaPanel,body.mode-oned #comparePanel{display:none}
+body.mode-bpn .oned-section,body.mode-bpn #inversePanel,
+body.mode-bpn #gaPanel,body.mode-bpn #comparePanel{display:none !important}
+body.mode-ga #bpnPanel,body.mode-ga .oned-section,body.mode-ga #inversePanel{display:none !important}
+body.locked #bpnPanel{display:block !important} /* upload gate must stay reachable while locked */
 body.mode-bpn .bpn-oned-col{display:none}
 body.mode-oned #invTable th.bpncol,body.mode-oned #invTable td.bpncol{display:none}
 .bpn-mode-note{display:none}
@@ -169,7 +171,7 @@ body.mode-bpn .bpn-mode-note{display:block}
   .geom-actions button{flex:1 1 100%}
 }
 
-/* --- GA optimisation panel, visible in all modes --- */
+/* --- GA optimisation panel, GA mode --- */
 #gaTable{font-size:13px}
 #gaTable th,#gaTable td{padding:5px 5px}
 #gaTable td:nth-child(2){white-space:normal;word-break:break-all;max-width:150px;text-align:left}
@@ -190,7 +192,7 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
   #gaTable th.bpncol,#gaTable td.bpncol{display:none}
 }
 
-/* --- 一維｜BPN｜GA comparison panel, visible in all modes --- */
+/* --- 一維｜BPN｜GA comparison panel, GA mode --- */
 #cmpTable{font-size:13px}
 #cmpTable th,#cmpTable td{padding:5px 5px}
 #cmpTable td:first-child{text-align:left;font-weight:600;white-space:normal;min-width:110px}
@@ -235,9 +237,9 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
   <div class="modeseg" role="group" aria-labelledby="modeLabel">
     <button type="button" id="modeOneD" data-mode="oned" aria-pressed="false" disabled>一維</button>
     <button type="button" id="modeBpn" data-mode="bpn" aria-pressed="false" disabled>BPN</button>
-    <button type="button" id="modeCompare" data-mode="compare" aria-pressed="true" disabled>兩者</button>
+    <button type="button" id="modeGa" data-mode="ga" aria-pressed="true" disabled>GA</button>
   </div>
-  <span class="muted" id="modeHint">一維：曲線／損失／性能表；BPN：設計點 Q／Ps 預測；兩者：全部並列比較。反向設計、GA 最佳化與一維｜BPN｜GA 比較在三模式皆可使用。</span>
+  <span class="muted" id="modeHint">一維：反向設計、曲線／損失／性能表；BPN：設計點 Q／Ps 預測比較；GA：GA 最佳化與一維｜BPN｜GA 結果比較。幾何產出三模式皆可使用（預設 GA）。</span>
 </div>
 
 <div class="lockbanner" id="lockBanner">系統鎖定中：請先上傳並驗證通過完整模型 <code>cps_bpn_10000_model.json</code>，一維分析、參數編輯、範例、ORG 開啟／匯出、性能曲線、反向設計、GA 最佳化、一維｜BPN｜GA 結果比較、BPN 比較分析與幾何產出（DXF／STEP）才會啟用。模型只在本機瀏覽器讀取、不上傳，權重不內嵌於本頁。</div>
@@ -277,12 +279,12 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
       <div class="note" id="bpnStatus">尚未載入模型：請上傳完整模型 cps_bpn_10000_model.json（權重-only JSON 無法啟用）。也可把模型 JSON 拖放到頁面。</div>
       <div id="bpnCompare"></div>
       <p class="muted" id="bpnNote"></p>
-      <p class="note bpn-mode-note">BPN 模式只顯示設計點 Q／Ps 預測：BPN 不產生性能曲線、效率或軸功率；曲線、效率、功率與損失請切換到「一維」或「兩者」模式查看（皆為一維模型結果）。</p>
+      <p class="note bpn-mode-note">BPN 模式只顯示設計點 Q／Ps 預測：BPN 不產生性能曲線、效率或軸功率；曲線、效率、功率與損失請切換到「一維」模式查看（皆為一維模型結果），最佳化結果請切換到「GA」模式。</p>
     </div>
 
     <div class="panel" id="inversePanel">
       <h2>反向設計：輸入 Q、Ps、N 推導最佳參數（一維評分）</h2>
-      <p class="muted">以 413 筆歷史 ORG 為種子，依風機相似律縮放到目標工況，再以 CFDC 一維模型演化搜尋幾何參數（三種分析模式皆為一維評分，BPN 欄僅供對照）：Ps 吻合優先，其次全效率最高，並懲罰偏離歷史幾何比例的設計。</p>
+      <p class="muted">以 413 筆歷史 ORG 為種子，依風機相似律縮放到目標工況，再以 CFDC 一維模型演化搜尋幾何參數（一維模式顯示；一維評分，BPN 欄僅供對照）：Ps 吻合優先，其次全效率最高，並懲罰偏離歷史幾何比例的設計。</p>
       <div class="grid2">
         <div>
           <div class="field"><label>目標風量 Q</label><input type="number" id="invQ" step="any" value="300"><span class="unit">CMM</span></div>
@@ -311,7 +313,7 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
 
     <div class="panel" id="gaPanel">
       <h2>GA 最佳化：輸入 Q、Ps、N 求最佳參數</h2>
-      <p class="muted">以 413 筆歷史 ORG 依風機相似律縮放為初始族群，用遺傳演算法（GA：錦標賽選擇、均勻交配、高斯突變、菁英保留）搜尋 11 個幾何基因（D2／B2／眼徑／輪轂縮放、β1／β2、葉片數、機殼寬／半徑、軸向長、板厚）。預設「一維＋BPN」混合適應度：同時要求一維 Ps 吻合、BPN Q／Ps 一致，再獎勵全效率並懲罰偏離歷史幾何比例，避免只鑽 BPN 代理誤差。三種分析模式皆可使用，須先上傳模型解鎖。</p>
+      <p class="muted">以 413 筆歷史 ORG 依風機相似律縮放為初始族群，用遺傳演算法（GA：錦標賽選擇、均勻交配、高斯突變、菁英保留）搜尋 11 個幾何基因（D2／B2／眼徑／輪轂縮放、β1／β2、葉片數、機殼寬／半徑、軸向長、板厚）。預設「一維＋BPN」混合適應度：同時要求一維 Ps 吻合、BPN Q／Ps 一致，再獎勵全效率並懲罰偏離歷史幾何比例，避免只鑽 BPN 代理誤差。GA 模式顯示，須先上傳模型解鎖。</p>
       <div class="grid2">
         <div>
           <div class="field"><label>目標風量 Q</label><input type="number" id="gaQ" step="any" value="300"><span class="unit">CMM</span></div>
@@ -347,12 +349,12 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
       <div id="gaSummary"></div>
       <canvas id="gaChart" hidden></canvas>
       <div class="tablewrap"><table id="gaTable"></table></div>
-      <p class="muted">點「載入」把該候選的完整 59 項參數帶入左側參數表與下方曲線，之後可直接產出葉片 DXF／STEP。適應度越小越好；「BPN」評分只看代理模型，務必對照表中的一維 Ps 誤差。結果為一維／BPN 模型推導，不是 CFD、實測或製造放行。</p>
+      <p class="muted">點「載入」把該候選的完整 59 項參數帶入左側參數表，之後可直接產出葉片 DXF／STEP（曲線請切「一維」模式）。適應度越小越好；「BPN」評分只看代理模型，務必對照表中的一維 Ps 誤差。結果為一維／BPN 模型推導，不是 CFD、實測或製造放行。</p>
     </div>
 
     <div class="panel" id="comparePanel">
       <h2>結果比較：一維｜BPN｜GA</h2>
-      <p class="muted">同一目標 Q／Ps／N 下，明確並列三種方法的最佳結果：<strong>一維</strong>＝反向設計（一維模型評分）、<strong>BPN</strong>＝GA 以 BPN 評分、<strong>GA</strong>＝GA 以一維＋BPN 混合評分（建議）。三者都再以一維 Ps 與 BPN Q／Ps 交叉檢查，看誰只是滿足自己的評分模型、誰能同時滿足兩者。GA 參數沿用上方 GA 面板設定（族群／世代／交配／突變／菁英／種子／偏好）。三種分析模式皆可使用，須先上傳模型解鎖。</p>
+      <p class="muted">同一目標 Q／Ps／N 下，明確並列三種方法的最佳結果：<strong>一維</strong>＝反向設計（一維模型評分）、<strong>BPN</strong>＝GA 以 BPN 評分、<strong>GA</strong>＝GA 以一維＋BPN 混合評分（建議）。三者都再以一維 Ps 與 BPN Q／Ps 交叉檢查，看誰只是滿足自己的評分模型、誰能同時滿足一維與 BPN。GA 參數沿用上方 GA 面板設定（族群／世代／交配／突變／菁英／種子／偏好）。GA 模式顯示，須先上傳模型解鎖。</p>
       <div class="grid2">
         <div>
           <div class="field"><label>目標風量 Q</label><input type="number" id="cmpQ" step="any" value="300"><span class="unit">CMM</span></div>
@@ -375,12 +377,12 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
       <div id="cmpCurrent"></div>
       <div class="tablewrap"><table id="cmpTable"></table></div>
       <div id="cmpConclusion"></div>
-      <p class="muted">判讀原則：一維看 Ps 吻合與效率（曲線／損失／功率只有一維能給）；BPN 看設計點 Q／Ps 預測是否一致，但 BPN 單獨評分容易鑽代理誤差；GA 混合要求兩者同時成立，代價通常是效率略低或尺寸不同。點「載入」可把任一方法最佳參數帶入參數表，再產出 DXF／STEP。三者皆為模型推導，不是 CFD、實測或製造放行。</p>
+      <p class="muted">判讀原則：一維看 Ps 吻合與效率（曲線／損失／功率只有一維能給）；BPN 看設計點 Q／Ps 預測是否一致，但 BPN 單獨評分容易鑽代理誤差；GA 混合要求一維與 BPN 同時成立，代價通常是效率略低或尺寸不同。點「載入」可把任一方法最佳參數帶入參數表，再產出 DXF／STEP。三者皆為模型推導，不是 CFD、實測或製造放行。</p>
     </div>
 
     <div class="panel" id="geomPanel">
       <h2>幾何產出：葉片外型 DXF／葉片組合件 STEP</h2>
-      <p class="muted">以左側參數表的目前設計（範例、開啟的 .ORG、載入的反向設計／GA 候選或手動修改後的參數）產生幾何檔，三種分析模式皆可使用。DXF 為單葉片中面保邊長展開外型（mm，圖層 OUTLINE／STREAMLINES／LE／TE），未含板厚、折彎與回彈補償；STEP 為葉輪組合件（hub／shroud／全部葉片／進口導管，AP214、mm、Z 軸向、三角面 faceted B-rep）。幾何以 smoothstep 子午重建，板厚假設後板 6 mm、上蓋 5 mm、進口導管 4 mm、軸孔半徑 25 mm，葉片嵌入 hub／shroud 2 mm、無 boolean fuse，不含蝸殼、出口法蘭、軸與馬達。屬初步幾何，不是製造放行；下料／製造前請再確認子午定義、板厚與公差。</p>
+      <p class="muted">以左側參數表的目前設計（範例、開啟的 .ORG、載入的反向設計／GA 候選或手動修改後的參數）產生幾何檔，三種分析模式（一維｜BPN｜GA）皆可使用。DXF 為單葉片中面保邊長展開外型（mm，圖層 OUTLINE／STREAMLINES／LE／TE），未含板厚、折彎與回彈補償；STEP 為葉輪組合件（hub／shroud／全部葉片／進口導管，AP214、mm、Z 軸向、三角面 faceted B-rep）。幾何以 smoothstep 子午重建，板厚假設後板 6 mm、上蓋 5 mm、進口導管 4 mm、軸孔半徑 25 mm，葉片嵌入 hub／shroud 2 mm、無 boolean fuse，不含蝸殼、出口法蘭、軸與馬達。屬初步幾何，不是製造放行；下料／製造前請再確認子午定義、板厚與公差。</p>
       <p class="geom-actions">
         <button class="primary" id="geomDxfBtn">產出葉片外型 DXF</button>
         <button class="primary" id="geomStepBtn">產出葉片組合件 STEP</button>
@@ -437,7 +439,7 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
   <p><strong>驗算。</strong>以 cfdc.zip 內 336 組 ORG/RLT 配對案例驗算：305 案全曲線 Ps 最大誤差 ≤ 0.01%，311 案 ≤ 0.1%。其餘 22 案誤差 &gt; 1%，多為 1997 年產生、早於現行 ANALYZE.BAS 版本的 RLT，或 ORG 在 RLT 產生後被修改過；詳見隨附 README。</p>
   <p>結果為一維損失模型預估，不是 CFD，也不是實驗量測；正式設計請再以 CFD 或試驗確認。</p>
   <p><strong>GA 最佳化。</strong>適應度（一維＋BPN 預設）= 40·e<sub>一維Ps</sub>² + 15·e<sub>BPN Ps</sub>² + 15·e<sub>BPN Q</sub>² − 效率權重·Efft/100 + 幾何懲罰，e 為相對誤差；越小越好。GA 以歷史種子縮放為初始族群，搜尋結果仍受一維模型與 BPN 代理誤差限制。</p>
-  <p><strong>幾何產出。</strong>葉片 DXF 為中面保邊長展開（未含板厚／折彎／回彈補償）；葉輪 STEP 為 smoothstep 子午重建的三角面 AP214 幾何（板厚與軸孔為假設值、葉片嵌入 hub／shroud、無 boolean fuse、不含蝸殼／軸／馬達）。兩者皆為初步幾何，不是製造放行。</p>
+  <p><strong>幾何產出。</strong>葉片 DXF 為中面保邊長展開（未含板厚／折彎／回彈補償）；葉輪 STEP 為 smoothstep 子午重建的三角面 AP214 幾何（板厚與軸孔為假設值、葉片嵌入 hub／shroud、無 boolean fuse、不含蝸殼／軸／馬達）。DXF 與 STEP 皆為初步幾何，不是製造放行。</p>
 </footer>
 
 <script>
@@ -2683,7 +2685,7 @@ function run() {
   for (const w of result.warnings) notes.push(w);
   if (!result.design) notes.push('設計風量點不在曲線內（可能 Ps 已為負或計算中止），KPI 顯示最接近的點。');
   // 1D curve notes (e.g. Ps<0 truncation) are 1D-only: hidden in BPN mode
-  // via .oned-section, shown in 一維/兩者. Errors (showError) stay visible.
+  // via .oned-section, shown in 一維 only. Errors (showError) stay visible.
   if (notes.length) msg.innerHTML = `<div class="note oned-section">${notes.map(escapeHtml).join('<br>')}</div>`;
   renderKpis(result);
   renderChart();
@@ -3017,15 +3019,19 @@ let lastInverseTarget = null;
 let lastGaOut = null;
 let lastGaTarget = null;
 
-/* Analysis-mode display switch: 一維 / BPN / 兩者 (display only;
+/* Analysis-mode display switch: 一維 / BPN / GA (display only;
  * inverse search always scores with the 1D model). Switching only
  * toggles CSS visibility — parameters, candidates and results stay. */
-let analysisMode = 'compare';
-const MODE_BUTTONS = [['modeOneD', 'oned'], ['modeBpn', 'bpn'], ['modeCompare', 'compare']];
+let analysisMode = 'ga';
+const MODE_BUTTONS = [['modeOneD', 'oned'], ['modeBpn', 'bpn'], ['modeGa', 'ga']];
+function modeScrollTargetId() {
+  return analysisMode === 'bpn' ? 'bpnPanel'
+    : analysisMode === 'ga' ? 'geomPanel' : 'kpis';
+}
 function setAnalysisMode(mode) {
   if (!MODE_BUTTONS.some(([, m]) => m === mode)) return;
   analysisMode = mode;
-  document.body.classList.remove('mode-oned', 'mode-bpn', 'mode-compare');
+  document.body.classList.remove('mode-oned', 'mode-bpn', 'mode-ga');
   document.body.classList.add('mode-' + mode);
   for (const [id, m] of MODE_BUTTONS) {
     const btn = $(id);
@@ -3033,9 +3039,10 @@ function setAnalysisMode(mode) {
     btn.classList.toggle('active', m === mode);
     btn.setAttribute('aria-pressed', String(m === mode));
   }
-  // Chart canvas has zero size while hidden in BPN mode; redraw on return.
-  if (mode !== 'bpn' && systemEnabled) renderChart();
-  // BPN table/interpretation differ between BPN and 兩者 modes.
+  // Chart canvases have zero size while hidden; redraw on return.
+  if (mode === 'oned' && systemEnabled) renderChart();
+  if (mode === 'ga' && systemEnabled && lastGaOut) drawGaChart(lastGaOut.history);
+  // BPN table/interpretation differ in BPN mode (1D columns hidden).
   if (bpnPredictor) renderBpn();
 }
 MODE_BUTTONS.forEach(([id, mode], idx) => {
@@ -3061,9 +3068,9 @@ MODE_BUTTONS.forEach(([id, mode], idx) => {
 function setSystemEnabled(enabled) {
   systemEnabled = !!enabled;
   // While locked the upload gate (inside the BPN panel) must stay
-  // visible, so fall back to 兩者 mode; mode buttons disable below
-  // with every other control.
-  if (!systemEnabled && analysisMode !== 'compare') setAnalysisMode('compare');
+  // visible (body.locked forces it), so fall back to GA default;
+  // mode buttons disable below with every other control.
+  if (!systemEnabled && analysisMode !== 'ga') setAnalysisMode('ga');
   document.body.classList.toggle('locked', !systemEnabled);
   const banner = $('lockBanner');
   if (banner) banner.hidden = systemEnabled;
@@ -3191,7 +3198,7 @@ function bpnInterpretation(cmp) {
     return `判讀（BPN 模式）：BPN Q 對設計風量 Qa——${judge(cmp.errorsPct.bpnQ_vs_targetQa, cv.q, 'Q ')}；` +
       `BPN Ps 對設計目標 Ha 的差距見上表（Ha 是設計目標、不是量測值，BPN Ps 定義為一維設計點靜壓）。` +
       `CV 為原始案例 seed-grouped 交叉驗證中位絕對百分比誤差（Q ${fmt(cv.q, 2)}%、Ps ${fmt(cv.ps, 2)}%）。` +
-      `BPN 只預測設計點 Q/Ps，不產生性能曲線、效率或軸功率；一維對照與曲線／效率／功率請切換到「兩者」或「一維」模式。` +
+      `BPN 只預測設計點 Q/Ps，不產生性能曲線、效率或軸功率；一維對照與曲線／效率／功率請切換到「一維」模式，最佳化結果請切換到「GA」模式。` +
       `BPN 結果為代理模型推論，不是 CFD、實驗量測或製造放行。`;
   }
   return `判讀：BPN 對一維模型——${judge(cmp.errorsPct.bpnPs_vs_oneDPs, cv.ps, 'Ps ')}；` +
@@ -3500,7 +3507,7 @@ function renderInverse(out) {
       selectedIndex = -1;
       $('singleQ').value = '';
       fillForm(); run();
-      document.getElementById(analysisMode === 'bpn' ? 'bpnPanel' : 'kpis')
+      document.getElementById(modeScrollTargetId())
         .scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   });
@@ -3632,7 +3639,7 @@ function renderGa(out) {
       selectedIndex = -1;
       $('singleQ').value = '';
       fillForm(); run();
-      document.getElementById(analysisMode === 'bpn' ? 'bpnPanel' : 'kpis')
+      document.getElementById(modeScrollTargetId())
         .scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   });
@@ -3854,7 +3861,7 @@ function renderCompare() {
       selectedIndex = -1;
       $('singleQ').value = '';
       fillForm(); run();
-      document.getElementById(analysisMode === 'bpn' ? 'bpnPanel' : 'kpis')
+      document.getElementById(modeScrollTargetId())
         .scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   });
@@ -3920,7 +3927,7 @@ function loadSample(i) {
 sel.addEventListener('change', () => loadSample(Number(sel.value)));
 /* Locked on open: nothing calculates until the complete BPN model is
  * uploaded and validated (loadBpnModelText then loads the sample). */
-setAnalysisMode('compare');   // default mode: 兩者 (everything side by side)
+setAnalysisMode('ga');   // default mode: GA (optimisation + comparison)
 setSystemEnabled(false);
 renderBpn();
 window.CFDC_APP = {
