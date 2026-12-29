@@ -1772,7 +1772,9 @@ function run() {
   if (result.stopped) notes.push(`曲線在第 ${result.stopped.index} 點（Q = ${fmt(result.stopped.Q, 1)} CMM）截斷：${result.stopped.reason}。`);
   for (const w of result.warnings) notes.push(w);
   if (!result.design) notes.push('設計風量點不在曲線內（可能 Ps 已為負或計算中止），KPI 顯示最接近的點。');
-  if (notes.length) msg.innerHTML = `<div class="note">${notes.map(escapeHtml).join('<br>')}</div>`;
+  // 1D curve notes (e.g. Ps<0 truncation) are 1D-only: hidden in BPN mode
+  // via .oned-section, shown in 一維/兩者. Errors (showError) stay visible.
+  if (notes.length) msg.innerHTML = `<div class="note oned-section">${notes.map(escapeHtml).join('<br>')}</div>`;
   renderKpis(result);
   renderChart();
   renderTable(result);
