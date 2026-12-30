@@ -300,6 +300,17 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
       <p class="muted" id="modelPredNote"></p>
     </div>
 
+    <div class="panel" id="geomPanel">
+      <h2>幾何產出：葉片外型 DXF／葉片組合件 STEP</h2>
+      <p class="muted">以左側參數表的目前設計（範例、開啟的 .ORG、載入的反向設計／GA 候選或手動修改後的參數）產生幾何檔，三種分析模式（一維｜BPN｜GA）皆可使用。DXF 為單葉片中面保邊長展開外型（mm，圖層 OUTLINE／STREAMLINES／LE／TE），未含板厚、折彎與回彈補償；STEP 為葉輪組合件（hub／shroud／全部葉片／進口導管，AP214、mm、Z 軸向、三角面 faceted B-rep）。幾何以 smoothstep 子午重建，板厚假設後板 6 mm、上蓋 5 mm、進口導管 4 mm、軸孔半徑 25 mm，葉片嵌入 hub／shroud 2 mm、無 boolean fuse，不含蝸殼、出口法蘭、軸與馬達。屬初步幾何，不是製造放行；下料／製造前請再確認子午定義、板厚與公差。</p>
+      <p class="geom-actions">
+        <button class="primary" id="geomDxfBtn">產出葉片外型 DXF</button>
+        <button class="primary" id="geomStepBtn">產出葉片組合件 STEP</button>
+      </p>
+      <div class="note" id="geomStatus">尚未產出：解鎖後按上方按鈕，依目前設計參數產生並下載。</div>
+      <div id="geomResult"></div>
+    </div>
+
     <div class="panel" id="bpnPanel">
       <h2>BPN 模型預測比較分析（CPS-BPN-10000）</h2>
       <p class="muted">本頁開啟後先鎖定：上傳完整模型 <code>cps_bpn_10000_model.json</code> 並驗證通過後，整頁系統才啟用（一維分析、參數編輯、反向設計、GA 最佳化與本比較分析）。本面板以 BPN（37 項 ORG 輸入 → 64 維物理特徵 → 12 網路集成）預測目前設計的 Q 與 Ps，並與設計目標（Qa、Ha）及 CFDC 一維模型在 Qa 的 Ps 並列比較。模型權重不內嵌於本頁，檔案只在本機瀏覽器讀取、不上傳。BPN 的 Ps 定義為一維模型設計點（Q = Qa）靜壓，不是設計目標 Ha。</p>
@@ -313,17 +324,6 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
       <div id="bpnCompare"></div>
       <p class="muted" id="bpnNote"></p>
       <p class="note bpn-mode-note">BPN 模式只顯示設計點 Q／Ps 預測：BPN 不產生性能曲線、效率或軸功率；曲線、效率、功率與損失請切換到「一維」模式查看（皆為一維模型結果），最佳化結果請切換到「GA」模式。</p>
-    </div>
-
-    <div class="panel" id="geomPanel">
-      <h2>幾何產出：葉片外型 DXF／葉片組合件 STEP</h2>
-      <p class="muted">以左側參數表的目前設計（範例、開啟的 .ORG、載入的反向設計／GA 候選或手動修改後的參數）產生幾何檔，三種分析模式（一維｜BPN｜GA）皆可使用。DXF 為單葉片中面保邊長展開外型（mm，圖層 OUTLINE／STREAMLINES／LE／TE），未含板厚、折彎與回彈補償；STEP 為葉輪組合件（hub／shroud／全部葉片／進口導管，AP214、mm、Z 軸向、三角面 faceted B-rep）。幾何以 smoothstep 子午重建，板厚假設後板 6 mm、上蓋 5 mm、進口導管 4 mm、軸孔半徑 25 mm，葉片嵌入 hub／shroud 2 mm、無 boolean fuse，不含蝸殼、出口法蘭、軸與馬達。屬初步幾何，不是製造放行；下料／製造前請再確認子午定義、板厚與公差。</p>
-      <p class="geom-actions">
-        <button class="primary" id="geomDxfBtn">產出葉片外型 DXF</button>
-        <button class="primary" id="geomStepBtn">產出葉片組合件 STEP</button>
-      </p>
-      <div class="note" id="geomStatus">尚未產出：解鎖後按上方按鈕，依目前設計參數產生並下載。</div>
-      <div id="geomResult"></div>
     </div>
 
     <div class="panel" id="inversePanel">
