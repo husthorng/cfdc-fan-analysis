@@ -166,7 +166,7 @@ body.mode-bpn #gaPanel,body.mode-bpn #comparePanel{display:none !important}
 body.mode-ga #bpnPanel,body.mode-ga .oned-section,body.mode-ga #inversePanel{display:none !important}
 body.locked #bpnPanel{display:block !important} /* upload gate must stay reachable while locked */
 body.mode-bpn .bpn-oned-col{display:none}
-/* model prediction panel: 一維 mode only, top of right column */
+/* model prediction panel: 一維 mode only, below 設計點結果 */
 #modelPredPanel{display:none}
 body.mode-oned:not(.locked) #modelPredPanel{display:block}
 .model-pred-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -292,6 +292,12 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
 
   <section>
     <div id="messages"></div>
+
+    <div class="panel oned-section" id="designPanel">
+      <h2>設計點結果（一維） <span class="muted" id="caseName"></span></h2>
+      <div class="kpis" id="kpis"></div>
+      <p class="muted" id="designMeta"></p>
+    </div>
 
     <div class="panel" id="modelPredPanel">
       <h2>模型預測分析</h2>
@@ -422,12 +428,6 @@ body.mode-oned #gaTable th.bpncol,body.mode-oned #gaTable td.bpncol{display:none
       <div class="tablewrap"><table id="cmpTable"></table></div>
       <div id="cmpConclusion"></div>
       <p class="muted">判讀原則：一維看 Ps 吻合與效率（曲線／損失／功率只有一維能給）；BPN 看設計點 Q／Ps 預測是否一致，但 BPN 單獨評分容易鑽代理誤差；GA 混合要求一維與 BPN 同時成立，代價通常是效率略低或尺寸不同。點「載入」可把任一方法最佳參數帶入參數表，再產出 DXF／STEP。三者皆為模型推導，不是 CFD、實測或製造放行。</p>
-    </div>
-
-    <div class="panel oned-section" id="designPanel">
-      <h2>設計點結果（一維） <span class="muted" id="caseName"></span></h2>
-      <div class="kpis" id="kpis"></div>
-      <p class="muted" id="designMeta"></p>
     </div>
 
     <div class="panel oned-section" id="chartPanel">
@@ -3240,7 +3240,7 @@ function bpnInterpretation(cmp) {
     `BPN 與一維結果都是模型推論，不是 CFD、實驗量測或製造放行；差距大小不直接判定設計好壞，` +
     `設計目標 Ha 與一維 Ps 本身也可能不一致（見設計點結果）。正式設計請以 CFD 或試驗確認。`;
 }
-/* 模型預測分析 panel (一維 mode, top of right column): live BPN Q/Ps
+/* 模型預測分析 panel (一維 mode, below 設計點結果): live BPN Q/Ps
  * + current speed N. Refreshed from renderBpn(), which run() calls on
  * every parameter edit / sample switch / ORG open / candidate load,
  * and setAnalysisMode() calls on mode switch. */
